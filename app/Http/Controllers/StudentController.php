@@ -3,46 +3,55 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use App\Models\Course;
 use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    // إظهار كل الطلاب
     public function index()
     {
-        $students = Student::all();
+        $students = Student::with('courses')->get();
         return view('students.index', compact('students'));
     }
 
-    // إظهار نموذج إضافة طالب
     public function create()
     {
-        return view('students.create');
+        $courses = Course::all();
+        return view('students.create', compact('courses'));
     }
 
-    // تخزين طالب جديد
     public function store(Request $request)
     {
-        Student::create($request->all());
+        $student = Student::create($request->only(['name', 'email', 'age']));
+
+        if ($request->has('courses')) {
+            $student->courses()->attach($request->courses);
+        }
+
         return redirect()->route('students.index');
     }
 
-    // إظهار نموذج تعديل طالب
     public function edit($id)
     {
         $student = Student::findOrFail($id);
-        return view('students.edit', compact('student'));
+        $courses = Course::all();
+        return view('students.edit', compact('student', 'courses'));
     }
 
-    // تحديث بيانات الطالب
     public function update(Request $request, $id)
     {
         $student = Student::findOrFail($id);
-        $student->update($request->all());
+        $student->update($request->only(['name', 'email', 'age']));
+
+        if ($request->has('courses')) {
+            $student->courses()->sync($request->courses);
+        } else {
+            $student->courses()->detach();
+        }
+
         return redirect()->route('students.index');
     }
 
-    // حذف الطالب
     public function destroy($id)
     {
         Student::destroy($id);

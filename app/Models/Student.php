@@ -9,5 +9,16 @@ class Student extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'email', 'age'];
+    // الحقول القابلة للكتابة (fillable)
+    protected $fillable = [
+        'name',
+        'email',
+        'age',
+    ];
+
+    // علاقة الطالب مع الكورسات (Many to Many)
+    public function courses()
+    {
+        return $this->belongsToMany(Course::class, 'course_student');
+    }
 }
